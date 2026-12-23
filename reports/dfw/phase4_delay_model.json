@@ -1,0 +1,675 @@
+{
+  "rows": {
+    "train": 670450,
+    "calib": 106478,
+    "test_summer": 108474,
+    "test_winter": 90676
+  },
+  "break_rate": {
+    "train": 0.1271,
+    "calib": 0.1402,
+    "test_summer": 0.1468,
+    "test_winter": 0.0779
+  },
+  "best_iteration": {
+    "planning": 133,
+    "operations": 89
+  },
+  "ops_cutoff_local": "07:00",
+  "metrics": {
+    "calib": {
+      "baseline_slack_logistic": {
+        "n": 106478,
+        "base_rate": 0.1402,
+        "mean_pred": 0.1304,
+        "auc": 0.7319,
+        "brier": 0.11133,
+        "log_loss": 0.36568
+      },
+      "baseline_route_history": {
+        "n": 106478,
+        "base_rate": 0.1402,
+        "mean_pred": 0.1402,
+        "auc": 0.7318,
+        "brier": 0.11049,
+        "log_loss": 0.36323
+      },
+      "planning_model": {
+        "n": 106478,
+        "base_rate": 0.1402,
+        "mean_pred": 0.1402,
+        "auc": 0.7659,
+        "brier": 0.10438,
+        "log_loss": 0.34496
+      },
+      "operations_model": {
+        "n": 106478,
+        "base_rate": 0.1402,
+        "mean_pred": 0.1402,
+        "auc": 0.78,
+        "brier": 0.10217,
+        "log_loss": 0.33781
+      },
+      "planning_model_uncalibrated": {
+        "n": 106478,
+        "base_rate": 0.1402,
+        "mean_pred": 0.1349,
+        "auc": 0.7651,
+        "brier": 0.10473,
+        "log_loss": 0.34668
+      }
+    },
+    "test_summer": {
+      "baseline_slack_logistic": {
+        "n": 108474,
+        "base_rate": 0.1468,
+        "mean_pred": 0.1309,
+        "auc": 0.7199,
+        "brier": 0.11646,
+        "log_loss": 0.38025
+      },
+      "baseline_route_history": {
+        "n": 108474,
+        "base_rate": 0.1468,
+        "mean_pred": 0.1394,
+        "auc": 0.7195,
+        "brier": 0.11606,
+        "log_loss": 0.38127
+      },
+      "planning_model": {
+        "n": 108474,
+        "base_rate": 0.1468,
+        "mean_pred": 0.146,
+        "auc": 0.7582,
+        "brier": 0.10833,
+        "log_loss": 0.35872
+      },
+      "operations_model": {
+        "n": 108474,
+        "base_rate": 0.1468,
+        "mean_pred": 0.1474,
+        "auc": 0.7896,
+        "brier": 0.10397,
+        "log_loss": 0.34252
+      },
+      "planning_model_uncalibrated": {
+        "n": 108474,
+        "base_rate": 0.1468,
+        "mean_pred": 0.1406,
+        "auc": 0.7584,
+        "brier": 0.10848,
+        "log_loss": 0.35825
+      }
+    },
+    "test_winter": {
+      "baseline_slack_logistic": {
+        "n": 90676,
+        "base_rate": 0.0779,
+        "mean_pred": 0.1241,
+        "auc": 0.7564,
+        "brier": 0.07024,
+        "log_loss": 0.25797
+      },
+      "baseline_route_history": {
+        "n": 90676,
+        "base_rate": 0.0779,
+        "mean_pred": 0.132,
+        "auc": 0.7517,
+        "brier": 0.07122,
+        "log_loss": 0.26148
+      },
+      "planning_model": {
+        "n": 90676,
+        "base_rate": 0.0779,
+        "mean_pred": 0.141,
+        "auc": 0.7741,
+        "brier": 0.07148,
+        "log_loss": 0.25821
+      },
+      "operations_model": {
+        "n": 90676,
+        "base_rate": 0.0779,
+        "mean_pred": 0.1183,
+        "auc": 0.7788,
+        "brier": 0.06731,
+        "log_loss": 0.24402
+      },
+      "planning_model_uncalibrated": {
+        "n": 90676,
+        "base_rate": 0.0779,
+        "mean_pred": 0.1364,
+        "auc": 0.7745,
+        "brier": 0.07142,
+        "log_loss": 0.25527
+      }
+    }
+  },
+  "calibration": {
+    "calib": {
+      "planning_model": [
+        {
+          "pred": 0.0188,
+          "obs": 0.0197,
+          "n": 10648
+        },
+        {
+          "pred": 0.0308,
+          "obs": 0.031,
+          "n": 10648
+        },
+        {
+          "pred": 0.0421,
+          "obs": 0.0408,
+          "n": 10648
+        },
+        {
+          "pred": 0.0593,
+          "obs": 0.06,
+          "n": 10648
+        },
+        {
+          "pred": 0.0953,
+          "obs": 0.095,
+          "n": 10648
+        },
+        {
+          "pred": 0.1203,
+          "obs": 0.1191,
+          "n": 10648
+        },
+        {
+          "pred": 0.1588,
+          "obs": 0.1602,
+          "n": 10648
+        },
+        {
+          "pred": 0.1938,
+          "obs": 0.1926,
+          "n": 10648
+        },
+        {
+          "pred": 0.2717,
+          "obs": 0.2712,
+          "n": 10647
+        },
+        {
+          "pred": 0.4109,
+          "obs": 0.4121,
+          "n": 10647
+        }
+      ],
+      "operations_model": [
+        {
+          "pred": 0.014,
+          "obs": 0.0142,
+          "n": 10648
+        },
+        {
+          "pred": 0.0279,
+          "obs": 0.0277,
+          "n": 10648
+        },
+        {
+          "pred": 0.0383,
+          "obs": 0.0387,
+          "n": 10648
+        },
+        {
+          "pred": 0.0584,
+          "obs": 0.0581,
+          "n": 10648
+        },
+        {
+          "pred": 0.0875,
+          "obs": 0.0874,
+          "n": 10648
+        },
+        {
+          "pred": 0.1212,
+          "obs": 0.122,
+          "n": 10648
+        },
+        {
+          "pred": 0.1504,
+          "obs": 0.1501,
+          "n": 10648
+        },
+        {
+          "pred": 0.1943,
+          "obs": 0.1944,
+          "n": 10648
+        },
+        {
+          "pred": 0.2652,
+          "obs": 0.2643,
+          "n": 10647
+        },
+        {
+          "pred": 0.4444,
+          "obs": 0.4448,
+          "n": 10647
+        }
+      ],
+      "planning_model_uncalibrated": [
+        {
+          "pred": 0.0119,
+          "obs": 0.0198,
+          "n": 10648
+        },
+        {
+          "pred": 0.0231,
+          "obs": 0.0311,
+          "n": 10648
+        },
+        {
+          "pred": 0.0367,
+          "obs": 0.0414,
+          "n": 10648
+        },
+        {
+          "pred": 0.0568,
+          "obs": 0.0595,
+          "n": 10648
+        },
+        {
+          "pred": 0.0834,
+          "obs": 0.0955,
+          "n": 10648
+        },
+        {
+          "pred": 0.1133,
+          "obs": 0.1198,
+          "n": 10648
+        },
+        {
+          "pred": 0.1484,
+          "obs": 0.1588,
+          "n": 10648
+        },
+        {
+          "pred": 0.1942,
+          "obs": 0.1937,
+          "n": 10648
+        },
+        {
+          "pred": 0.2627,
+          "obs": 0.2744,
+          "n": 10647
+        },
+        {
+          "pred": 0.4185,
+          "obs": 0.4076,
+          "n": 10647
+        }
+      ]
+    },
+    "test_summer": {
+      "planning_model": [
+        {
+          "pred": 0.0186,
+          "obs": 0.0205,
+          "n": 10848
+        },
+        {
+          "pred": 0.0321,
+          "obs": 0.031,
+          "n": 10848
+        },
+        {
+          "pred": 0.0457,
+          "obs": 0.0512,
+          "n": 10848
+        },
+        {
+          "pred": 0.0644,
+          "obs": 0.0776,
+          "n": 10848
+        },
+        {
+          "pred": 0.0965,
+          "obs": 0.1009,
+          "n": 10847
+        },
+        {
+          "pred": 0.1199,
+          "obs": 0.1232,
+          "n": 10847
+        },
+        {
+          "pred": 0.1589,
+          "obs": 0.1728,
+          "n": 10847
+        },
+        {
+          "pred": 0.1953,
+          "obs": 0.2013,
+          "n": 10847
+        },
+        {
+          "pred": 0.2768,
+          "obs": 0.2658,
+          "n": 10847
+        },
+        {
+          "pred": 0.4513,
+          "obs": 0.424,
+          "n": 10847
+        }
+      ],
+      "operations_model": [
+        {
+          "pred": 0.0133,
+          "obs": 0.0134,
+          "n": 10848
+        },
+        {
+          "pred": 0.0288,
+          "obs": 0.0283,
+          "n": 10848
+        },
+        {
+          "pred": 0.0403,
+          "obs": 0.0435,
+          "n": 10848
+        },
+        {
+          "pred": 0.0599,
+          "obs": 0.056,
+          "n": 10848
+        },
+        {
+          "pred": 0.0905,
+          "obs": 0.0813,
+          "n": 10847
+        },
+        {
+          "pred": 0.1253,
+          "obs": 0.1174,
+          "n": 10847
+        },
+        {
+          "pred": 0.1588,
+          "obs": 0.1573,
+          "n": 10847
+        },
+        {
+          "pred": 0.2039,
+          "obs": 0.2159,
+          "n": 10847
+        },
+        {
+          "pred": 0.2828,
+          "obs": 0.2771,
+          "n": 10847
+        },
+        {
+          "pred": 0.4708,
+          "obs": 0.4781,
+          "n": 10847
+        }
+      ],
+      "planning_model_uncalibrated": [
+        {
+          "pred": 0.012,
+          "obs": 0.0187,
+          "n": 10848
+        },
+        {
+          "pred": 0.0249,
+          "obs": 0.0321,
+          "n": 10848
+        },
+        {
+          "pred": 0.0405,
+          "obs": 0.0527,
+          "n": 10848
+        },
+        {
+          "pred": 0.0612,
+          "obs": 0.0747,
+          "n": 10848
+        },
+        {
+          "pred": 0.0849,
+          "obs": 0.1021,
+          "n": 10847
+        },
+        {
+          "pred": 0.1127,
+          "obs": 0.1222,
+          "n": 10847
+        },
+        {
+          "pred": 0.1485,
+          "obs": 0.1733,
+          "n": 10847
+        },
+        {
+          "pred": 0.1965,
+          "obs": 0.2027,
+          "n": 10847
+        },
+        {
+          "pred": 0.2681,
+          "obs": 0.2647,
+          "n": 10847
+        },
+        {
+          "pred": 0.4567,
+          "obs": 0.425,
+          "n": 10847
+        }
+      ]
+    },
+    "test_winter": {
+      "planning_model": [
+        {
+          "pred": 0.0187,
+          "obs": 0.0062,
+          "n": 9068
+        },
+        {
+          "pred": 0.0305,
+          "obs": 0.0133,
+          "n": 9068
+        },
+        {
+          "pred": 0.0422,
+          "obs": 0.0195,
+          "n": 9068
+        },
+        {
+          "pred": 0.058,
+          "obs": 0.0304,
+          "n": 9068
+        },
+        {
+          "pred": 0.0887,
+          "obs": 0.0459,
+          "n": 9068
+        },
+        {
+          "pred": 0.1173,
+          "obs": 0.0596,
+          "n": 9068
+        },
+        {
+          "pred": 0.1581,
+          "obs": 0.0808,
+          "n": 9067
+        },
+        {
+          "pred": 0.1974,
+          "obs": 0.114,
+          "n": 9067
+        },
+        {
+          "pred": 0.2805,
+          "obs": 0.1528,
+          "n": 9067
+        },
+        {
+          "pred": 0.4183,
+          "obs": 0.2568,
+          "n": 9067
+        }
+      ],
+      "operations_model": [
+        {
+          "pred": 0.0097,
+          "obs": 0.0077,
+          "n": 9068
+        },
+        {
+          "pred": 0.0227,
+          "obs": 0.0132,
+          "n": 9068
+        },
+        {
+          "pred": 0.0346,
+          "obs": 0.0212,
+          "n": 9068
+        },
+        {
+          "pred": 0.0448,
+          "obs": 0.03,
+          "n": 9068
+        },
+        {
+          "pred": 0.0618,
+          "obs": 0.0417,
+          "n": 9068
+        },
+        {
+          "pred": 0.0931,
+          "obs": 0.0581,
+          "n": 9068
+        },
+        {
+          "pred": 0.1269,
+          "obs": 0.0815,
+          "n": 9067
+        },
+        {
+          "pred": 0.1656,
+          "obs": 0.1067,
+          "n": 9067
+        },
+        {
+          "pred": 0.2309,
+          "obs": 0.1434,
+          "n": 9067
+        },
+        {
+          "pred": 0.3934,
+          "obs": 0.2758,
+          "n": 9067
+        }
+      ],
+      "planning_model_uncalibrated": [
+        {
+          "pred": 0.0117,
+          "obs": 0.0058,
+          "n": 9068
+        },
+        {
+          "pred": 0.0226,
+          "obs": 0.0136,
+          "n": 9068
+        },
+        {
+          "pred": 0.0369,
+          "obs": 0.0192,
+          "n": 9068
+        },
+        {
+          "pred": 0.055,
+          "obs": 0.0307,
+          "n": 9068
+        },
+        {
+          "pred": 0.0791,
+          "obs": 0.0464,
+          "n": 9068
+        },
+        {
+          "pred": 0.1086,
+          "obs": 0.0586,
+          "n": 9068
+        },
+        {
+          "pred": 0.148,
+          "obs": 0.084,
+          "n": 9067
+        },
+        {
+          "pred": 0.1987,
+          "obs": 0.1121,
+          "n": 9067
+        },
+        {
+          "pred": 0.2712,
+          "obs": 0.1531,
+          "n": 9067
+        },
+        {
+          "pred": 0.4321,
+          "obs": 0.2559,
+          "n": 9067
+        }
+      ]
+    }
+  },
+  "planning_feature_importance_gain_share": {
+    "slack_min": 0.2258,
+    "tail_prior_turn_min": 0.1349,
+    "route_p_exceed_slack": 0.1155,
+    "i_origin": 0.1082,
+    "gap_min": 0.0701,
+    "month": 0.0515,
+    "hub_arrs_at_i": 0.0424,
+    "dow": 0.0418,
+    "i_arr_hour": 0.0263,
+    "i_dest": 0.0251,
+    "i_dep_hour": 0.0218,
+    "tail_leg_seq": 0.0175,
+    "i_block": 0.017,
+    "j_dep_hour": 0.014,
+    "route_p_gt0": 0.0134,
+    "route_mean_delay": 0.0121,
+    "route_n": 0.0111,
+    "hub_deps_at_j": 0.0109,
+    "route_p_gt30": 0.0096,
+    "route_p_gt60": 0.0082,
+    "route_p_gt15": 0.0081,
+    "route_p_gt120": 0.0074,
+    "same_tail": 0.0032,
+    "i_distance": 0.003,
+    "station_is_hub": 0.0012
+  },
+  "arrival_delay_regressor": {
+    "objective": "huber(alpha=30)",
+    "best_iteration": 718,
+    "calib": {
+      "n_legs": 22302,
+      "mae_model": 25.2,
+      "mae_route_mean": 31.89,
+      "mae_zero": 27.1,
+      "median_abs_err_model": 14.01
+    },
+    "test_summer": {
+      "n_legs": 23665,
+      "mae_model": 27.95,
+      "mae_route_mean": 35.5,
+      "mae_zero": 30.82,
+      "median_abs_err_model": 15.35
+    },
+    "test_winter": {
+      "n_legs": 21122,
+      "mae_model": 19.21,
+      "mae_route_mean": 27.0,
+      "mae_zero": 18.75,
+      "median_abs_err_model": 14.17
+    }
+  }
+}

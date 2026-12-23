@@ -94,11 +94,13 @@ def _window(res: dict, split: str) -> dict:
         "delay_diff": delay["diff_vs_baseline"], "delay_diff_ci": delay["diff_ci"],
         "delay_pct": round(100 * delay["diff_vs_baseline"] / base["crew_delay_min"]["mean"], 1),
         "cost_pct": round(100 * soft["cost"]["diff_vs_baseline"] / base["cost"]["mean"], 2),
+        "crews_baseline": base["crews_used"]["mean"],
         "crews_diff": soft["crews_used"]["diff_vs_baseline"], "crews_diff_ci": soft["crews_used"]["diff_ci"],
         "broken_baseline": base["broken_connections"]["mean"],
         "broken_diff": soft["broken_connections"]["diff_vs_baseline"], "broken_diff_ci": soft["broken_connections"]["diff_ci"],
         "replaced_diff": soft["crew_replacements"]["diff_vs_baseline"], "replaced_diff_ci": soft["crew_replacements"]["diff_ci"],
         "repair_baseline_delay": brep, "repair_diff": both["crew_delay_min"]["diff_vs_baseline"],
+        "repair_pct": round(100 * both["crew_delay_min"]["diff_vs_baseline"] / brep, 1),
         "repair_diff_ci": both["crew_delay_min"]["diff_ci"],
         "tie_min": ties["min"], "beats_every_tie": delay["mean"] < ties["min"],
     }
@@ -132,6 +134,11 @@ def _ci(value: float, ci: list[float], digits: int = 1) -> str:
     return f"{value:+.{digits}f} [{ci[0]:+.{digits}f}, {ci[1]:+.{digits}f}]"
 
 
+def _crews_pct(hub: dict, split: str) -> float:
+    w = hub["windows"][split]
+    return 100 * w["crews_diff"] / w["crews_baseline"]
+
+
 def markdown(cmp: dict) -> str:
     """The README block."""
     a, b = cmp["hubs"][config.PRIMARY_HUB], cmp["hubs"][HUB]
@@ -142,10 +149,17 @@ def markdown(cmp: dict) -> str:
     lines = [
         f"**Result at {HUB}: the method {cmp['verdict']}** under the rule fixed in advance. "
         + " ".join(
-            f"In {s.replace('_', ' ')} the robust plan changes crew-caused delay by {w['delay_pct']:+.0f}% "
-            f"({_ci(w['delay_diff'], w['delay_diff_ci'], 0)} min/day) for {w['cost_pct']:+.1f}% cost."
+            f"In {s.replace('test_', '')} the robust plan's crew-caused delay is {w['delay_pct']:+.0f}% against the "
+            f"cheapest plan ({_ci(w['delay_diff'], w['delay_diff_ci'], 0)} min/day) for {w['cost_pct']:+.1f}% cost."
             for s, w in b["windows"].items())
         + f" The extra cost is {cap} the +2% cap λ was chosen under.", "",
+        "Two things to weigh against that, by window: "
+        + "; ".join(
+            f"in {s.replace('test_', '')} the robust plan needs {_crews_pct(b, s):+.1f}% crews at {HUB} "
+            f"and {_crews_pct(a, s):+.1f}% at {config.PRIMARY_HUB}, and with day-of repair on both plans it "
+            f"changes the remaining delay by {b['windows'][s]['repair_pct']:+.0f}% at {HUB} "
+            f"and {a['windows'][s]['repair_pct']:+.0f}% at {config.PRIMARY_HUB}"
+            for s in config.TEST_WINDOWS) + ".", "",
         "| Per day, no repair unless stated | " + " | ".join(f"{h}, {s.replace('test_', '')}" for h, s in cells) + " |",
         "|---|" + "---|" * len(cells),
     ]
@@ -156,10 +170,10 @@ def markdown(cmp: dict) -> str:
         ("**Change in delay**", lambda w: f"**{w['delay_pct']:+.0f}%**"),
         ("Paired Δ (min)", lambda w: _ci(w["delay_diff"], w["delay_diff_ci"], 0)),
         ("Δ cost", lambda w: f"{w['cost_pct']:+.1f}%"),
-        ("Δ crews", lambda w: _ci(w["crews_diff"], w["crews_diff_ci"])),
+        ("Δ crews", lambda w: f"{_ci(w['crews_diff'], w['crews_diff_ci'])} of {w['crews_baseline']:.0f}"),
         ("Δ broken connections", lambda w: f"{_ci(w['broken_diff'], w['broken_diff_ci'])} of {w['broken_baseline']:.0f}"),
         ("Δ crews replaced at duty limit", lambda w: _ci(w["replaced_diff"], w["replaced_diff_ci"])),
-        ("With repair on both plans: Δ delay (min)", lambda w: f"{_ci(w['repair_diff'], w['repair_diff_ci'], 0)} of {w['repair_baseline_delay']:.0f}"),
+        ("With repair on both plans: Δ delay (min)", lambda w: f"{_ci(w['repair_diff'], w['repair_diff_ci'], 0)} of {w['repair_baseline_delay']:.0f} ({w['repair_pct']:+.0f}%)"),
         ("Beats all 5 tie-breaks of the cheapest plan", lambda w: "yes" if w["beats_every_tie"] else "no"),
     ]
     lines += [f"| {name} | " + " | ".join(f(col[c]) for c in cells) + " |" for name, f in rows]

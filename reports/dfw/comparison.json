@@ -1,0 +1,185 @@
+{
+  "hubs": {
+    "CLT": {
+      "lambda": 4.0,
+      "own_calib_lambda": 4.0,
+      "model_auc": {
+        "test_summer": 0.7622,
+        "test_winter": 0.7885
+      },
+      "break_rate": {
+        "test_summer": 0.1568,
+        "test_winter": 0.0909
+      },
+      "windows": {
+        "test_summer": {
+          "days": 62,
+          "baseline_delay": 711.42,
+          "soft_delay": 376.16,
+          "delay_diff": -335.26,
+          "delay_diff_ci": [
+            -410.61,
+            -263.97
+          ],
+          "delay_pct": -47.1,
+          "cost_pct": 1.86,
+          "crews_baseline": 111.35,
+          "crews_diff": 3.9,
+          "crews_diff_ci": [
+            3.5,
+            4.31
+          ],
+          "broken_baseline": 44.18,
+          "broken_diff": -8.95,
+          "broken_diff_ci": [
+            -10.02,
+            -7.9
+          ],
+          "replaced_diff": 0.24,
+          "replaced_diff_ci": [
+            -0.27,
+            0.74
+          ],
+          "repair_baseline_delay": 223.24,
+          "repair_diff": -98.52,
+          "repair_pct": -44.1,
+          "repair_diff_ci": [
+            -151.42,
+            -54.71
+          ],
+          "tie_min": 697.2,
+          "beats_every_tie": true
+        },
+        "test_winter": {
+          "days": 61,
+          "baseline_delay": 324.9,
+          "soft_delay": 165.02,
+          "delay_diff": -159.89,
+          "delay_diff_ci": [
+            -243.15,
+            -97.28
+          ],
+          "delay_pct": -49.2,
+          "cost_pct": 1.4,
+          "crews_baseline": 106.02,
+          "crews_diff": 2.84,
+          "crews_diff_ci": [
+            2.31,
+            3.36
+          ],
+          "broken_baseline": 26.08,
+          "broken_diff": -6.75,
+          "broken_diff_ci": [
+            -8.0,
+            -5.57
+          ],
+          "replaced_diff": 0.64,
+          "replaced_diff_ci": [
+            0.23,
+            1.07
+          ],
+          "repair_baseline_delay": 117.38,
+          "repair_diff": -47.56,
+          "repair_pct": -40.5,
+          "repair_diff_ci": [
+            -76.33,
+            -25.1
+          ],
+          "tie_min": 304.1,
+          "beats_every_tie": true
+        }
+      }
+    },
+    "DFW": {
+      "lambda": 4.0,
+      "own_calib_lambda": 4.0,
+      "model_auc": {
+        "test_summer": 0.7582,
+        "test_winter": 0.7741
+      },
+      "break_rate": {
+        "test_summer": 0.1468,
+        "test_winter": 0.0779
+      },
+      "windows": {
+        "test_summer": {
+          "days": 62,
+          "baseline_delay": 733.11,
+          "soft_delay": 448.56,
+          "delay_diff": -284.55,
+          "delay_diff_ci": [
+            -363.86,
+            -212.66
+          ],
+          "delay_pct": -38.8,
+          "cost_pct": 1.71,
+          "crews_baseline": 216.77,
+          "crews_diff": 8.98,
+          "crews_diff_ci": [
+            8.39,
+            9.53
+          ],
+          "broken_baseline": 54.42,
+          "broken_diff": -9.23,
+          "broken_diff_ci": [
+            -10.53,
+            -8.0
+          ],
+          "replaced_diff": -0.94,
+          "replaced_diff_ci": [
+            -1.48,
+            -0.4
+          ],
+          "repair_baseline_delay": 358.5,
+          "repair_diff": -79.18,
+          "repair_pct": -22.1,
+          "repair_diff_ci": [
+            -131.9,
+            -36.69
+          ],
+          "tie_min": 725.0,
+          "beats_every_tie": true
+        },
+        "test_winter": {
+          "days": 61,
+          "baseline_delay": 330.66,
+          "soft_delay": 175.15,
+          "delay_diff": -155.51,
+          "delay_diff_ci": [
+            -203.8,
+            -111.82
+          ],
+          "delay_pct": -47.0,
+          "cost_pct": 1.58,
+          "crews_baseline": 197.26,
+          "crews_diff": 7.41,
+          "crews_diff_ci": [
+            6.38,
+            8.46
+          ],
+          "broken_baseline": 26.67,
+          "broken_diff": -6.41,
+          "broken_diff_ci": [
+            -7.52,
+            -5.33
+          ],
+          "replaced_diff": -0.25,
+          "replaced_diff_ci": [
+            -0.59,
+            0.1
+          ],
+          "repair_baseline_delay": 134.1,
+          "repair_diff": -26.67,
+          "repair_pct": -19.9,
+          "repair_diff_ci": [
+            -45.18,
+            -9.8
+          ],
+          "tie_min": 311.3,
+          "beats_every_tie": true
+        }
+      }
+    }
+  },
+  "verdict": "holds"
+}

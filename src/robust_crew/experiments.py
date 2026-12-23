@@ -255,7 +255,9 @@ def extra_findings(res: dict) -> list[str]:
 def results_markdown(res: dict) -> str:
     """Markdown tables of the main comparison for each test window."""
     sel = res["selection"]
-    figs = config.FIGURES_DIR.relative_to(config.ROOT).as_posix()
+    # The primary hub's text is spliced into README.md; another hub's is read where it is written.
+    here = config.ROOT if config.HUB == config.PRIMARY_HUB else config.REPORTS_DIR
+    figs = config.FIGURES_DIR.relative_to(here).as_posix()
     source = f"Carried over unchanged from {sel['carried_from']}" if "carried_from" in sel else "Selected on CALIB days"
     lines = headline(res) + [""] + extra_findings(res) + ["", f"![Trade-off curve]({figs}/tradeoff.png)", "",
                              f"![Worst-weather days]({figs}/worst_days.png)", "",
