@@ -3,9 +3,9 @@
 Delay-robust airline crew scheduling, tested by replaying the delays that actually happened.
 
 <!-- HEADLINE:START -->
-**The robust plan cuts crew-caused delay by 39-49% for 1.4-1.9% more crew pay**, replaying 123 real days the model never saw at each of two American Airlines hubs. It was designed on Charlotte, then tested at Dallas/Fort Worth with nothing retuned and the [pass rule published first](reports/dfw/PROTOCOL.md).
+**Against the cheapest crew plan, the robust plan cuts crew-caused delay by 39-49%, for 1.4-1.9% more crew cost and 2.7-4.1% more crews.** Both plans are simulated; the flights and delays are real: 123 days the model never saw at each of two American Airlines hubs. The method was designed on Charlotte, then tested at Dallas/Fort Worth with the same settings, only the delay-risk model refitted on Dallas/Fort Worth's earlier data, and the [pass rule published first](reports/dfw/PROTOCOL.md).
 
-![Crew-caused delay in minutes per day, cheapest plan against robust plan. Charlotte summer 711 to 376; Charlotte winter 325 to 165; Dallas/Fort Worth summer 733 to 449; Dallas/Fort Worth winter 331 to 175.](reports/figures/headline.png)
+![Crew-caused delay in minutes per day, simulated cheapest plan against robust plan. Charlotte summer 711 to 376; Charlotte winter 325 to 165; Dallas/Fort Worth summer 733 to 449; Dallas/Fort Worth winter 331 to 175.](reports/figures/headline.png)
 
 That is before any day-of repair. Swapping crews and calling reserves on the day is the bigger lever: on its own it removes 51-69% of the delay, and the robust plan then cuts what is left by another 20-44%.
 <!-- HEADLINE:END -->

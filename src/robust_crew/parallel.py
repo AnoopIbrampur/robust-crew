@@ -17,8 +17,8 @@ from multiprocessing import get_context
 from typing import TypeVar
 
 T = TypeVar("T")
-# Few processes, each solve keeping its full thread count: with 2 threads CP-SAT drops search
-# strategies and some days run into the time limit instead of proving the optimum.
+# Few processes, each solve keeping its full thread count: this was the fastest split we measured.
+# 4 processes with 2 threads per solve had not finished the same days after 4 minutes.
 PROCESSES = max(1, min(3, (os.cpu_count() or 2) // 3))
 CHUNK_DAYS = 8
 

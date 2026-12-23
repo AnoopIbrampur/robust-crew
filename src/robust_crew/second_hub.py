@@ -200,13 +200,16 @@ def headline_text(cmp: dict) -> str:
     days = {h: sum(w["days"] for w in v["windows"].values()) for h, v in cmp["hubs"].items()}
     a, b = HUB_NAMES[config.PRIMARY_HUB], HUB_NAMES[HUB]
     cut, cost = _span([w["delay_pct"] for w in windows]), _span([w["cost_pct"] for w in windows], 1)
-    alt = "Crew-caused delay in minutes per day, cheapest plan against robust plan. " + "; ".join(
+    crews = _span([_crews_pct(v, s) for v in cmp["hubs"].values() for s in v["windows"]], 1)
+    alt = "Crew-caused delay in minutes per day, simulated cheapest plan against robust plan. " + "; ".join(
         f"{HUB_NAMES[h]} {s.replace('test_', '')} {w['baseline_delay']:.0f} to {w['soft_delay']:.0f}"
         for h, v in cmp["hubs"].items() for s, w in v["windows"].items()) + "."
     return "\n".join([
-        f"**The robust plan cuts crew-caused delay by {cut} for {cost} more crew pay**, replaying {days[config.PRIMARY_HUB]} "
-        f"real days the model never saw at each of two American Airlines hubs. It was designed on {a}, then tested at {b} "
-        "with nothing retuned and the [pass rule published first](reports/dfw/PROTOCOL.md).", "",
+        f"**Against the cheapest crew plan, the robust plan cuts crew-caused delay by {cut}, for {cost} more "
+        f"crew cost and {crews} more crews.** Both plans are simulated; the flights and delays are real: "
+        f"{days[config.PRIMARY_HUB]} days the model never saw at each of two American Airlines hubs. The method was designed "
+        f"on {a}, then tested at {b} with the same settings, only the delay-risk model refitted on {b}'s earlier data, and "
+        "the [pass rule published first](reports/dfw/PROTOCOL.md).", "",
         f"![{alt}](reports/figures/headline.png)", "",
         "That is before any day-of repair. Swapping crews and calling reserves on the day is the bigger lever: on its own it "
         f"removes {_span([100 * (1 - w['repair_baseline_delay'] / w['baseline_delay']) for w in windows])} of the delay, "
@@ -248,7 +251,7 @@ def plot_headline(cmp: dict, path) -> None:
         ax.axvline(0, color=line, lw=1, zorder=0)
         ax.axis("off")
         fig.text(0.03, 0.935, "Crew-caused delay, minutes per day", fontsize=15, fontweight="bold", color=ink, va="center")
-        fig.text(0.03, 0.872, "Real 2023 days replayed through each crew plan, before any day-of repair", fontsize=11, color=muted, va="center")
+        fig.text(0.03, 0.872, "Simulated crew plans replayed against real 2023 delays, before any day-of repair", fontsize=11, color=muted, va="center")
         for x, color, name in [(0.03, gray, "Cheapest plan"), (0.19, accent, "Robust plan")]:
             fig.patches.append(Rectangle((x, 0.795), 0.014, 0.028, transform=fig.transFigure, facecolor=color, linewidth=0))
             fig.text(x + 0.021, 0.808, name, fontsize=11, color=ink, va="center")
