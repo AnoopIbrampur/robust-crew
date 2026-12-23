@@ -22,6 +22,7 @@ import logging
 import shutil
 import time
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from pathlib import Path
 
@@ -124,6 +125,15 @@ def download_bts_month(year: int, month: int, dest_dir: Path = config.BTS_RAW_DI
         raise IOError(f"{url}: incomplete download after retries")
     tmp.rename(out)
     return out
+
+
+def prefetch_bts(months: list[tuple[int, int]] = config.MONTHS, workers: int = 4) -> None:
+    """Download the zips not yet loaded, a few at a time (loading stays serial: DuckDB has one writer)."""
+    con = connect()
+    todo = [m for m in months if m not in _loaded_months(con)]
+    con.close()
+    with ThreadPoolExecutor(workers) as pool:
+        list(pool.map(lambda m: download_bts_month(*m), todo))
 
 
 def _count_data_lines(csv_path: Path) -> int:

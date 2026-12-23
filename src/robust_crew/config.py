@@ -6,12 +6,19 @@ will live in rules.py, which is their single source of truth).
 
 from __future__ import annotations
 
+import os
 from datetime import date
 from pathlib import Path
 
 # --- Scope -------------------------------------------------------------------
 CARRIER = "AA"  # operating carrier (BTS Reporting_Airline); crews belong to it
-HUB = "CLT"  # crew base; every pairing starts and ends here
+PRIMARY_HUB = "CLT"  # the hub every design choice was made on
+HUB_TIMEZONES = {"CLT": "America/New_York", "DFW": "America/Chicago"}
+# Crew base; every pairing starts and ends here. Another hub is a separate study with its own
+# database, models and reports (see second_hub.py), chosen before import because HUB is bound
+# into defaults across the package.
+HUB = os.environ.get("ROBUST_CREW_HUB", PRIMARY_HUB)
+HUB_TZ = HUB_TIMEZONES[HUB]  # acclimated time zone of a crew based there
 
 # --- Time splits (inclusive, local scheduled departure date) ------------------
 # Train: model fitting + historical route stats. Calib: probability calibration
@@ -80,10 +87,21 @@ DATA_DIR = ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"
 BTS_RAW_DIR = RAW_DIR / "bts"
 WEATHER_RAW_DIR = RAW_DIR / "weather"
-DB_PATH = DATA_DIR / "robust_crew.duckdb"
+PRIMARY_DB_PATH = DATA_DIR / "robust_crew.duckdb"
+PRIMARY_REPORTS_DIR = ROOT / "reports"
+_STUDY = "" if HUB == PRIMARY_HUB else HUB.lower()  # keeps another hub's outputs apart
+DB_PATH = DATA_DIR / f"robust_crew_{_STUDY}.duckdb" if _STUDY else PRIMARY_DB_PATH
+MODEL_DIR = DATA_DIR / "models" / _STUDY
 DEMO_DB_PATH = ROOT / "app" / "demo.duckdb"  # small committed extract the hosted explorer runs on
-REPORTS_DIR = ROOT / "reports"
+REPORTS_DIR = PRIMARY_REPORTS_DIR / _STUDY
 FIGURES_DIR = REPORTS_DIR / "figures"
+
+
+def require_primary_hub(what: str) -> None:
+    """Stop a step that writes the primary hub's published files from running for another hub."""
+    if HUB != PRIMARY_HUB:
+        raise RuntimeError(f"{what} covers {PRIMARY_HUB} only, but ROBUST_CREW_HUB is {HUB}")
+
 
 # --- BTS Reporting Carrier On-Time Performance ------------------------------------
 BTS_URL = (

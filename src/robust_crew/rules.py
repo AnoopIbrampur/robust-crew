@@ -50,7 +50,7 @@ class CrewRules:
     """All crew-rule parameters. Change numbers here, nowhere else."""
 
     base: str = config.HUB
-    base_tz: str = "America/New_York"  # acclimated time zone of a CLT-based crew
+    base_tz: str = config.HUB_TZ  # acclimated time zone of a crew based at the hub
     min_connect_same_tail_min: int = 30  # crew stays with the aircraft
     min_connect_change_tail_min: int = 45  # crew changes aircraft
     report_buffer_min: int = 60  # report this long before first departure

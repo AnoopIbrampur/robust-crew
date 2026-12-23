@@ -572,6 +572,7 @@ def write_readme(block: str) -> None:
 
 def main() -> None:
     """Plan + replay all blocks; write md_* tables, reports/phase9_multiday.json and the README block."""
+    config.require_primary_hub("multiday")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     log.info("scored %d connections only multi-day duties use", score_new_connections())
     df, sched = run()

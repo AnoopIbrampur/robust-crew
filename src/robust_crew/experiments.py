@@ -109,7 +109,7 @@ def choose_params(rep: pd.DataFrame, plan: pd.DataFrame) -> dict:
                      "cost_increase": float(s.cost.mean() / base.cost.mean() - 1),
                      "delay_reduction": float(base.crew_delay_min.mean() - s.crew_delay_min.mean())})
     ok = [s for s in soft if s["cost_increase"] <= MAX_COST_INCREASE]
-    best_soft = max(ok, key=lambda s: s["delay_reduction"])["lambda"]
+    best_soft = max(ok, key=lambda s: s["delay_reduction"])["lambda"] if ok else None
 
     hard = []
     n_cal = int(((plan.split == "calib") & (plan.planner == "baseline")).sum())
@@ -123,6 +123,19 @@ def choose_params(rep: pd.DataFrame, plan: pd.DataFrame) -> dict:
     best_hard = max(hard, key=lambda h: h["paired_delay_reduction"])["theta"] if hard else None
     return {"best_soft_lambda": best_soft, "best_hard_theta": best_hard,
             "soft_candidates": soft, "hard_candidates": hard}
+
+
+def selection_for_hub(rep: pd.DataFrame, plan: pd.DataFrame) -> dict:
+    """The parameters to evaluate: chosen on CALIB days at the primary hub, carried over unchanged elsewhere.
+
+    At another hub its own CALIB choice is recorded for information, never used.
+    """
+    own = choose_params(rep, plan)
+    if config.HUB == config.PRIMARY_HUB:
+        return own
+    frozen = json.loads((config.PRIMARY_REPORTS_DIR / "phase8_results.json").read_text())["selection"]
+    return {"best_soft_lambda": frozen["best_soft_lambda"], "best_hard_theta": frozen["best_hard_theta"],
+            "carried_from": config.PRIMARY_HUB, "own_calib_choice": own}
 
 
 def tradeoff_points(rep: pd.DataFrame, split: str, repair: str, days=None) -> list[dict]:
@@ -242,11 +255,13 @@ def extra_findings(res: dict) -> list[str]:
 def results_markdown(res: dict) -> str:
     """Markdown tables of the main comparison for each test window."""
     sel = res["selection"]
-    lines = headline(res) + [""] + extra_findings(res) + ["", "![Trade-off curve](reports/figures/tradeoff.png)", "",
-                             "![Worst-weather days](reports/figures/worst_days.png)", "",
+    figs = config.FIGURES_DIR.relative_to(config.ROOT).as_posix()
+    source = f"Carried over unchanged from {sel['carried_from']}" if "carried_from" in sel else "Selected on CALIB days"
+    lines = headline(res) + [""] + extra_findings(res) + ["", f"![Trade-off curve]({figs}/tradeoff.png)", "",
+                             f"![Worst-weather days]({figs}/worst_days.png)", "",
                              "<details><summary>Full tables with confidence intervals</summary>", ""]
     lines += [
-        f"Selected on CALIB days: soft λ = {sel['best_soft_lambda']:g} "
+        f"{source}: soft λ = {sel['best_soft_lambda']:g} "
         f"(largest delay reduction with cost ≤ +{MAX_COST_INCREASE:.0%}); "
         + (f"hard θ = {sel['best_hard_theta']:g}." if sel["best_hard_theta"] is not None else "no hard θ qualified."),
         "",
@@ -287,7 +302,7 @@ def main() -> None:
     """Compute everything and write reports, figures and the README results block."""
     rng = np.random.default_rng(SEED)
     rep, plan, hub_delay = load()
-    sel = choose_params(rep, plan)
+    sel = selection_for_hub(rep, plan)
     lam, th = sel["best_soft_lambda"], sel["best_hard_theta"]
     res: dict = {"selection": sel, "all_days": {}, "worst_days": {}, "worst_day_dates": {},
                  "repair_effect": {}, "tradeoff": {}}
@@ -366,6 +381,9 @@ def main() -> None:
     (config.REPORTS_DIR / "phase8_results.json").write_text(json.dumps(res, indent=2, default=str))
     md = results_markdown(res)
     (config.REPORTS_DIR / "results.md").write_text(md + "\n")
+    if config.HUB != config.PRIMARY_HUB:  # the README's main results are the primary hub's
+        print(md)
+        return
     readme = config.ROOT / "README.md"
     text = readme.read_text()
     block = f"<!-- RESULTS:START -->\n{md}\n<!-- RESULTS:END -->"

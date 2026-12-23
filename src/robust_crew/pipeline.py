@@ -10,13 +10,14 @@ from __future__ import annotations
 import logging
 
 from robust_crew import (
-    ablation_tail, delay_model, demo_extract, experiments, ingest, multiday, network, optimize, pairings, quality,
+    ablation_tail, config, delay_model, demo_extract, experiments, ingest, multiday, network, optimize, pairings, quality,
     repair, simulate, site_export, tiebreak,
 )
 
 
 def main() -> None:
     """Every stage in order; each writes its tables and its reports/ file."""
+    config.require_primary_hub("pipeline")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     ingest.ingest_bts()
     con = ingest.connect()

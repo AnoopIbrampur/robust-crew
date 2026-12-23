@@ -54,6 +54,7 @@ def build(src: str = str(config.DB_PATH), dst: str = str(config.DEMO_DB_PATH)) -
 
 def main() -> None:
     """Write app/demo.duckdb and print its row counts and size."""
+    config.require_primary_hub("demo_extract")
     counts = build()
     print(counts, f"{config.DEMO_DB_PATH.stat().st_size / 1e6:.1f} MB")
 

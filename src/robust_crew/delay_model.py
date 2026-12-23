@@ -11,13 +11,13 @@ Two feature sets, kept strictly separate:
 
 - PLANNING (known when the schedule is built): stations, scheduled hours, day of
   week, month, distance, block time, scheduled slack, same-tail flag, the
-  tail's scheduled turn before i and leg number of the day, CLT bank
+  tail's scheduled turn before i and leg number of the day, hub bank
   congestion (all carriers' scheduled movements), and historical route delay
   statistics computed ONLY from the TRAIN window (out-of-fold by month for
   training rows, so a row never sees its own month's outcomes).
-- OPERATIONS (known the morning of the day, at ``OPS_CUTOFF_LOCAL`` Eastern):
+- OPERATIONS (known the morning of the day, at ``OPS_CUTOFF_LOCAL`` hub time):
   planning features plus the latest weather observation at the hub and at i's
-  origin, and delays already observed that day at CLT and across AA.
+  origin, and delays already observed that day at the hub and across AA.
   Used only by repair.py.
 
 Splits are by date only (config). The model is fit on TRAIN (last two TRAIN
@@ -58,8 +58,8 @@ from robust_crew.rules import DEFAULT_RULES
 log = logging.getLogger(__name__)
 
 PROCESSED_DIR = config.DATA_DIR / "processed"
-MODEL_DIR = config.DATA_DIR / "models"
-OPS_CUTOFF_LOCAL = "07:00"  # operations features use only information before this (Eastern)
+MODEL_DIR = config.MODEL_DIR
+OPS_CUTOFF_LOCAL = "07:00"  # operations features use only information before this (hub local time)
 EARLY_STOP_START = date(2023, 3, 1)  # last TRAIN months, held out for early stopping
 SEED = 0
 EXCEED_THRESHOLDS = [0, 15, 30, 60, 120]  # minutes; route exceedance rates
@@ -147,7 +147,7 @@ def load_features(con: duckdb.DuckDBPyConnection, table: str = "connections") ->
              fi.sched_dep_utc AS i_dep_utc, fi.sched_arr_utc AS i_arr_utc,
              fi.origin_tz, fi.dest_tz, fj.sched_dep_utc AS j_dep_utc,
              (fi.Cancelled OR fi.Diverted OR fj.Cancelled) AS excluded,
-             timezone('America/New_York', c.FlightDate + TIME '{OPS_CUTOFF_LOCAL}') AS cutoff_utc
+             timezone('{config.HUB_TZ}', c.FlightDate + TIME '{OPS_CUTOFF_LOCAL}') AS cutoff_utc
       FROM {table} c
       JOIN flights fi ON fi.flight_id = c.i_id
       JOIN flights fj ON fj.flight_id = c.j_id
@@ -165,7 +165,7 @@ def load_features(con: duckdb.DuckDBPyConnection, table: str = "connections") ->
              count(*) FILTER (WHERE f.Origin = '{config.HUB}') AS hub_n_sofar,
              avg(f.DepDelay) FILTER (WHERE f.Reporting_Airline = '{config.CARRIER}') AS aa_dep_delay_sofar
       FROM (SELECT DISTINCT FlightDate,
-                   timezone('America/New_York', FlightDate + TIME '{OPS_CUTOFF_LOCAL}') AS cutoff_utc
+                   timezone('{config.HUB_TZ}', FlightDate + TIME '{OPS_CUTOFF_LOCAL}') AS cutoff_utc
             FROM {table}) d
       JOIN flights f ON f.FlightDate = d.FlightDate AND f.actual_dep_utc < d.cutoff_utc
       GROUP BY d.FlightDate

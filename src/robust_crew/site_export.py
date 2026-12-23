@@ -94,6 +94,7 @@ def _write_day(day: date) -> dict:
 
 def main(limit: int | None = None) -> None:
     """Write docs/days/ and check it against the pipeline's own replay results."""
+    config.require_primary_hub("site_export")
     OUT.mkdir(parents=True, exist_ok=True)
     con = _connect()
     days = con.execute("""SELECT date, split, crew_delay_min FROM replay_results
