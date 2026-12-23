@@ -1,5 +1,7 @@
 # robust-crew
 
+**[Open the live Crew Explorer](https://anoopibrampur.github.io/robust-crew/)**: replay any 2023 test day through the cheapest and the robust crew schedule.
+
 **Delay-robust airline crew scheduling, tested by replaying the delays that actually happened.**
 
 A crew schedule that is optimal on scheduled times is fragile: crews connect through tight turns, and one late inbound flight ripples through the rest of their day. This project asks whether you can buy robustness cheaply by (1) predicting the risk that each crew connection breaks, (2) feeding that risk into a classical set-partitioning optimizer, and (3) judging the result by re-flying real days of American Airlines operations at Charlotte (CLT) with their real delays. The deliverable is the trade-off curve between crews and propagated delay, not one number.
@@ -185,9 +187,9 @@ uv sync --extra app
 uv run streamlit run app/streamlit_app.py
 ```
 
-Styled after [DrugSupply Watch](https://anoopibrampur.github.io/drugsupply-watch/) (Newsreader and Public Sans, paper-and-ink palette, light and dark). Pick a season, a day (worst first) and whether day-of repair runs; the robustness weight λ sits under Settings. The app replays that day live, compares the robust plan with the cheapest plan in a row of key numbers and a short plain-language summary, and shows each crew's day as a timeline: grey is the schedule, colour the replay, by crew-caused delay including knock-on through the aircraft. A list shows every flight that waited for a late crew. Run it from the repository root so `.streamlit/config.toml` (theme and fonts) applies. It uses the full pipeline database when present, otherwise `app/demo.duckdb`, a 14 MB committed extract of the test days (built by `python -m robust_crew.demo_extract`), so it runs straight after cloning.
+Styled after [DrugSupply Watch](https://anoopibrampur.github.io/drugsupply-watch/) (Newsreader and Public Sans, paper-and-ink palette, light and dark). Pick a season, a day (worst first) and whether day-of repair runs; the robustness weight λ sits under Settings. It compares the robust plan with the cheapest plan in a row of key numbers and a short plain-language summary, and shows each crew's day as a timeline: grey is the schedule, colour the replay, by crew-caused delay including knock-on through the aircraft. A list shows every flight that waited for a late crew. Run it from the repository root so `.streamlit/config.toml` (theme and fonts) applies. It uses the full pipeline database when present, otherwise `app/demo.duckdb`, a 14 MB committed extract of the test days (built by `python -m robust_crew.demo_extract`), so it runs straight after cloning.
 
-**Hosting it on Streamlit Community Cloud** (free): at [share.streamlit.io](https://share.streamlit.io) choose *Create app*, point it at this repository, branch `main`, main file `app/streamlit_app.py`, and pick Python 3.11 under advanced settings. It installs `app/requirements.txt` and runs on the extract.
+**The live copy** at [anoopibrampur.github.io/robust-crew](https://anoopibrampur.github.io/robust-crew/) is a static version of the same explorer in `docs/`, served by GitHub Pages. `python -m robust_crew.site_export` replays every test day through each plan, with and without repair, and writes one JSON file per day; it stops if any no-repair result differs from the pipeline's. Both versions share the replay code in `explorer.py`. To view it locally: `python -m http.server -d docs`.
 
 ## Evaluation design
 
@@ -236,6 +238,7 @@ tests/           unit tests incl. hand-computed replay and brute-force enumerati
 reports/         every generated number and figure
 notebooks/       results.ipynb (reads reports/ only)
 app/             streamlit_app.py (explorer, optional extra)
+docs/            static explorer for GitHub Pages (day files built by site_export.py)
 ```
 
 Data: [BTS Reporting Carrier On-Time Performance](https://www.transtats.bts.gov/DatabaseInfo.asp?QO_VQ=EFD) and [Iowa Environmental Mesonet ASOS](https://mesonet.agron.iastate.edu/request/download.phtml). Part 117 tables: [14 CFR Part 117](https://www.law.cornell.edu/cfr/text/14/part-117).

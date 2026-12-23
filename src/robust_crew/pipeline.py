@@ -11,7 +11,7 @@ import logging
 
 from robust_crew import (
     ablation_tail, delay_model, demo_extract, experiments, ingest, multiday, network, optimize, pairings, quality,
-    repair, simulate, tiebreak,
+    repair, simulate, site_export, tiebreak,
 )
 
 
@@ -38,7 +38,8 @@ def main() -> None:
     tiebreak.main()  # baseline tie-break sensitivity
     experiments.main()  # Phase 8: figures, tables, README results block
     multiday.main()  # Phase 9: two-day pairings, README multi-day block
-    demo_extract.main()  # small database the hosted explorer runs on
+    demo_extract.main()  # small database the explorer runs on
+    site_export.main()  # static explorer in docs/ (GitHub Pages)
 
 
 if __name__ == "__main__":

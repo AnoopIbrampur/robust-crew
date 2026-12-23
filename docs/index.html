@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crew Explorer: airline crew schedules replayed on real delays</title>
+<meta name="description" content="Replay a real day of American Airlines flights at Charlotte through the cheapest crew schedule and one built to survive delays.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c22d36' stroke-width='2' stroke-linejoin='round'><path d='M2 16l20-7-20-7 4 7-4 7z'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="page">
+<header>
+  <div class="masthead">
+    <a class="brand" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16l20-7-20-7 4 7-4 7z"/><path d="M6 9h7"/></svg>Crew Explorer</a>
+    <nav aria-label="Main">
+      <a aria-current="page" href="./">Replay a day</a>
+      <a href="https://github.com/AnoopIbrampur/robust-crew#results">Results</a>
+      <a href="https://github.com/AnoopIbrampur/robust-crew#limitations-honest-list">Method &amp; limits</a>
+      <a href="https://github.com/AnoopIbrampur/robust-crew">Source</a>
+    </nav>
+  </div>
+  <p class="disclaimer">Crew Explorer replays <strong>real 2023 American Airlines flights</strong> at Charlotte through <strong>synthetic crew schedules</strong>. Crew rules are simplified from FAA Part 117. It is a research model, <strong>not an operational or compliance tool</strong>.</p>
+</header>
+<main>
+  <div class="hero">
+    <div>
+      <p class="dateline" id="dateline">2023 test windows</p>
+      <h1 class="title">Crew schedule replay</h1>
+      <p class="lede">The same day of real flights, flown by two crew schedules: the <strong>cheapest</strong> one, and a <strong>robust</strong> one that steers crews away from connections likely to break. Late crews hold up the next flight; here is how often, and where.</p>
+    </div>
+    <form class="controls" id="controls">
+      <fieldset><legend>Test window</legend><div class="seg">
+        <label><input type="radio" name="season" value="summer" checked>Summer</label>
+        <label><input type="radio" name="season" value="winter">Winter</label></div></fieldset>
+      <div><label class="label" for="day">Day, worst first</label><select id="day"></select></div>
+      <fieldset><legend>Operations</legend><div class="seg">
+        <label><input type="radio" name="mode" value="plan" checked>Plan only</label>
+        <label><input type="radio" name="mode" value="repair">With day-of repair</label></div></fieldset>
+    </form>
+  </div>
+  <details>
+    <summary>Settings: robustness weight and filters</summary>
+    <div class="settings">
+      <div><label class="label" for="lam">Robustness weight λ (pay hours per expected disrupted leg): <output id="lam-out" for="lam"></output></label>
+        <input type="range" id="lam" min="0" step="1"></div>
+      <p class="note" id="lam-note"></p>
+      <label class="check"><input type="checkbox" id="affected" checked>Show only crews that caused delay</label>
+    </div>
+  </details>
+  <p class="note" id="status" role="status">Loading…</p>
+  <div id="results" hidden>
+    <ul class="stats" id="stats"></ul>
+    <h2 class="sec">What the robust plan changed</h2>
+    <div class="changes"><div><h3>Disruption</h3><p id="effect"></p></div><div><h3>Cost</h3><p id="cost"></p></div></div>
+    <h2 class="sec">Crew timelines</h2>
+    <p class="note">Each row is one crew’s day, in Eastern time. The thin grey line is the schedule; the bar is the same leg replayed with the delays that actually happened, banded by how much delay that crew caused, counting knock-on through the aircraft.</p>
+    <ul class="scale">
+      <li><span class="badge typical">None</span>no crew-caused delay</li>
+      <li><span class="badge moderate">Minor</span>1–15 min</li>
+      <li><span class="badge elevated">Moderate</span>16–60 min</li>
+      <li><span class="badge high">Severe</span>over 60 min</li>
+    </ul>
+    <fieldset id="view" aria-label="Schedule shown"><div class="seg">
+      <label><input type="radio" name="view" value="robust" checked>Robust plan</label>
+      <label><input type="radio" name="view" value="cheapest">Cheapest plan</label></div></fieldset>
+    <div class="chart" id="chart"></div>
+    <p class="note" id="late"></p>
+    <h2 class="sec">Flights that waited for a late crew</h2>
+    <p class="note" id="held-note"></p>
+    <div id="held"></div>
+  </div>
+  <noscript><p>This page needs JavaScript. The results are also in the <a href="https://github.com/AnoopIbrampur/robust-crew#results">README</a>.</p></noscript>
+</main>
+<footer class="foot">
+  <p>Data: BTS Reporting Carrier On-Time Performance and Iowa Environmental Mesonet ASOS, 2022–2023. Schedules come from a CP-SAT set-partitioning model; break risk from a LightGBM model trained only on earlier months.</p>
+  <p><a href="https://github.com/AnoopIbrampur/robust-crew#limitations-honest-list">Method and limits</a> · <a href="https://github.com/AnoopIbrampur/robust-crew">Source on GitHub</a></p>
+</footer>
+</div>
+<div class="tip" id="tip" hidden></div>
+</body>
+</html>
