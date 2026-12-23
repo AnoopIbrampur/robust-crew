@@ -53,6 +53,7 @@ from robust_crew import config
 from robust_crew.ingest import connect
 from robust_crew.network import build_connection_graph, load_day_legs
 from robust_crew.pairings import enumerate_pairings
+from robust_crew.parallel import map_days
 from robust_crew.rules import DEFAULT_RULES
 
 log = logging.getLogger(__name__)
@@ -82,11 +83,11 @@ OPS_FEATURES = PLANNING_FEATURES + OPS_EXTRA
 
 # --- Connections -------------------------------------------------------------------
 
-def build_connections(con: duckdb.DuckDBPyConnection) -> int:
-    """Table ``connections``: every connection used by some legal pairing, every day."""
+def day_connections(days: list[date]) -> list[tuple]:
+    """Rows of ``connections`` for ``days``: every connection used by some legal pairing."""
+    con = connect(read_only=True)
     rows = []
-    d = config.DATA_START
-    while d <= config.DATA_END:
+    for d in days:
         legs = load_day_legs(con, d)
         edges = {(e.i, e.j): e for e in build_connection_graph(legs)}
         res = enumerate_pairings(legs, list(edges.values()))
@@ -96,13 +97,22 @@ def build_connections(con: duckdb.DuckDBPyConnection) -> int:
             need = DEFAULT_RULES.min_connect_min(e.same_tail)
             rows.append((d, legs[i].flight_id, legs[j].flight_id, legs[i].dest,
                          e.gap_min, need, e.gap_min - need, e.same_tail))
-        d += timedelta(days=1)
+    con.close()
+    return rows
+
+
+def build_connections() -> int:
+    """Table ``connections``: every connection used by some legal pairing, every day."""
+    days = [config.DATA_START + timedelta(days=k) for k in range((config.DATA_END - config.DATA_START).days + 1)]
+    rows = [r for part in map_days(day_connections, days) for r in part]
+    con = connect()
     df = pd.DataFrame(rows, columns=["FlightDate", "i_id", "j_id", "station", "gap_min",
                                      "min_conn", "slack_min", "same_tail"])
     con.execute("DROP TABLE IF EXISTS connections")
     con.register("conn_df", df)
     con.execute("CREATE TABLE connections AS SELECT * FROM conn_df")
     con.unregister("conn_df")
+    con.close()
     return len(df)
 
 
@@ -462,9 +472,7 @@ def main() -> None:
     ap.add_argument("step", choices=["connections", "train", "predict", "all"])
     args = ap.parse_args()
     if args.step in ("connections", "all"):
-        con = connect()
-        log.info("connections: %d rows", build_connections(con))
-        con.close()
+        log.info("connections: %d rows", build_connections())
     if args.step in ("train", "all"):
         rep = train_and_evaluate()
         print(json.dumps({k: rep[k] for k in ("rows", "break_rate", "metrics", "arrival_delay_regressor")}, indent=2))

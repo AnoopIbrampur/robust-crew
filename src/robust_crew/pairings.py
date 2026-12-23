@@ -21,6 +21,7 @@ import time
 from collections import defaultdict
 from dataclasses import dataclass, field
 
+from robust_crew import config
 from robust_crew.models import Leg
 from robust_crew.network import Connection
 from robust_crew.rules import DEFAULT_RULES, CrewRules
@@ -197,7 +198,7 @@ def _solver(time_limit_s: float, seed: int):
     s = cp_model.CpSolver()
     s.parameters.max_time_in_seconds = time_limit_s
     s.parameters.random_seed = seed
-    s.parameters.num_workers = 8
+    s.parameters.num_workers = config.SOLVER_WORKERS
     return s
 
 
@@ -210,7 +211,6 @@ def main() -> None:
     from collections import Counter
     from datetime import timedelta
 
-    from robust_crew import config
     from robust_crew.ingest import connect
     from robust_crew.network import build_connection_graph, load_day_legs
 

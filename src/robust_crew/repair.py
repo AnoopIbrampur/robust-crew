@@ -34,7 +34,7 @@ from __future__ import annotations
 import json
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -44,8 +44,9 @@ from robust_crew import config
 from robust_crew.delay_model import OPS_CUTOFF_LOCAL
 from robust_crew.ingest import connect
 from robust_crew.optimize import (
-    COST_SCALE, NUM_WORKERS, SEED, TIEBREAK_SEED, TIME_LIMIT_S, build_day_problem, tiebreak_weights,
+    COST_SCALE, NUM_WORKERS, SEED, TIEBREAK_SEED, TIME_LIMIT_S, build_day_problem, tiebreak_weights, evaluation_days,
 )
+from robust_crew.parallel import map_days
 from robust_crew.rules import DEFAULT_RULES, CrewRules
 from robust_crew.simulate import SimFlight, crew_caused_delay, load_day_flights, must_replace, replay
 
@@ -307,11 +308,13 @@ def variants_to_run(plan: pd.DataFrame) -> pd.DataFrame:
     return plan[keep & plan.status.isin(["OPTIMAL", "FEASIBLE"])]
 
 
-def run() -> pd.DataFrame:
+def run(days: list[date]) -> pd.DataFrame:
     """Every evaluated schedule under: no repair, reactive, morning, morning + reactive."""
-    con = connect()
-    plan = con.execute("SELECT date, planner, param, status, crews, cost FROM plan_log").df()
-    sched = con.execute("SELECT * FROM schedules ORDER BY date, planner, param, crew, pos").df()
+    con = connect(read_only=True)
+    plan = con.execute(
+        "SELECT date, planner, param, status, crews, cost FROM plan_log WHERE date IN (SELECT unnest(?))", [days]).df()
+    sched = con.execute("""SELECT * FROM schedules WHERE date IN (SELECT unnest(?))
+                           ORDER BY date, planner, param, crew, pos""", [days]).df()
     sched["day"] = pd.to_datetime(sched.date).dt.date
     rows = []
     for day, plans_day in variants_to_run(plan).groupby("date"):
@@ -369,7 +372,7 @@ def summarize(df: pd.DataFrame) -> dict:
 def main() -> None:
     """Run the repair comparison; write ``repair_results`` and reports/phase7_repair.json."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    df = run()
+    df = pd.concat(map_days(run, evaluation_days()), ignore_index=True)
     con = connect()
     con.execute("DROP TABLE IF EXISTS repair_results")
     con.register("df", df)

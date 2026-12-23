@@ -55,10 +55,13 @@ _DOUBLE_COLS = [
 ]
 
 
-def connect(path: Path = config.DB_PATH) -> duckdb.DuckDBPyConnection:
-    """Open the project DuckDB database, creating its directory if needed."""
+def connect(path: Path = config.DB_PATH, read_only: bool = False) -> duckdb.DuckDBPyConnection:
+    """Open the project DuckDB database, creating its directory if needed.
+
+    Several processes can read at once with ``read_only``; a writer needs the file to itself.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
-    con = duckdb.connect(str(path))
+    con = duckdb.connect(str(path), read_only=read_only)
     con.execute("SET TimeZone = 'UTC'")  # timestamps come back to Python in UTC
     return con
 

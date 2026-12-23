@@ -43,6 +43,7 @@ from robust_crew.ingest import connect
 from robust_crew.models import Leg
 from robust_crew.network import build_connection_graph, load_day_legs
 from robust_crew.pairings import Pairing, enumerate_pairings, select_plannable_set
+from robust_crew.parallel import map_days
 
 log = logging.getLogger(__name__)
 
@@ -50,8 +51,8 @@ LAMBDAS = [0.5, 1, 2, 4, 8, 16, 32, 64]  # pay hours per expected disrupted leg
 THETAS = [0.5, 0.4, 0.3, 0.25, 0.2, 0.15, 0.1]
 TIME_LIMIT_S = 30.0
 SEED = 0
-NUM_WORKERS = 8
-TIEBREAK_SEED = 0  # fixed tie-break: makes the optimum unique, so any proven-optimal solve is reproducible
+NUM_WORKERS = config.SOLVER_WORKERS
+TIEBREAK_SEED = 0  # fixed tie-break among equally cheap schedules; about 99% of solves then repeat exactly
 COST_SCALE = 100  # CP-SAT needs integers: objective in 1/100 pay-hour units
 DEFAULT_P = None  # connections with no risk score: fail loudly (see DayProblem)
 
@@ -121,8 +122,9 @@ def tiebreak_weights(weight: dict[int, int], seed: int) -> dict[int, int]:
     """Scale integer weights by 10_000 and add a seeded perturbation < 50 per pairing.
 
     Even 200 chosen pairings add < 10_000, i.e. less than one original cost unit,
-    so only exact cost ties are reordered; the optimum becomes unique, so a
-    proven-optimal solution is the same whatever the number of search workers.
+    so only exact cost ties are reordered. That makes the optimum unique on nearly
+    every day, not all: re-solving the CLT grid changed 23 plans (about 1%), each to
+    another schedule of equal cost, and 7 of 7,304 repair results.
     """
     import random
 
@@ -205,7 +207,7 @@ def planner_grid() -> list[tuple[str, float | None]]:
 
 def run_days(days: list[date]) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Solve the full grid on ``days``. Returns (solve log, schedule rows)."""
-    con = connect()
+    con = connect(read_only=True)
     logs, sched = [], []
     for day in days:
         prob = build_day_problem(con, day)
@@ -264,7 +266,8 @@ def summarize(logs: pd.DataFrame) -> dict:
 def main() -> None:
     """Run the planner grid on CALIB + TEST days; write schedules and the Phase 5 report."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    logs, sched = run_days(evaluation_days())
+    parts = map_days(run_days, evaluation_days())
+    logs, sched = (pd.concat(p, ignore_index=True) for p in zip(*parts))
     con = connect()
     for name, df in [("plan_log", logs), ("schedules", sched)]:
         con.execute(f"DROP TABLE IF EXISTS {name}")

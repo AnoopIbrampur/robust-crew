@@ -27,9 +27,7 @@ def main() -> None:
     quality.main()  # Phase 1 report
     network.main()  # Phase 2: aircraft rotations
     pairings.main()  # Phase 3 report
-    con = ingest.connect()
-    delay_model.build_connections(con)
-    con.close()
+    delay_model.build_connections()
     delay_model.train_and_evaluate()  # Phase 4
     ablation_tail.main()
     delay_model.predict_risk()

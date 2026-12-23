@@ -99,6 +99,13 @@ Days: 10; hard feasible on 2 (20%).
 
 **Reading the results.** All numbers above are generated; this paragraph only says how to read them. Robust planning on its own cuts broken connections and crew-caused delay; the λ chosen on calibration days buys this with a few more crews, within the +2% pay-hour cap set before testing. Day-of repair (swapping crews and calling reserves) is the bigger lever: it removes most crew-caused delay whatever the plan. Whether robust planning still adds to repair is answered by the paired table at the end of the details: it keeps cutting broken connections, and a smaller amount of delay on top of what repair removes. A crew that would run past its duty limit is replaced rather than waited for, so those replacements are counted as their own row; the robust plan does not reduce them and in winter has slightly more, a cost the delay totals do not show. The hard-constraint planner does not work well here, and the operations-feature machinery (morning model and re-solve) adds little (see limitations).
 
+## Does it hold at a second hub?
+
+Everything above was designed on Charlotte. `second_hub.py` runs the same pipeline for American at Dallas/Fort Worth (DFW) with nothing re-chosen: same λ, same model settings, same crew and repair rules. Only the break-risk model is refitted, on DFW's own training months, because the Charlotte model only knows Charlotte's spokes; so this tests the method, not that one model. The hub choice and the pass rule were [published before the run](reports/dfw/PROTOCOL.md).
+
+<!-- SECONDHUB:START -->
+<!-- SECONDHUB:END -->
+
 ## Two-day pairings (Phase 9)
 
 One-day pairings must leave and return to CLT on the same duty day, so evening departures to a spoke and early-morning arrivals from one can never be planned. `multiday.py` lets a crew fly out to a spoke, rest there (Part 117's 10 hours, i.e. at least 11.5 h from block-in to block-out with report and release), and fly back the next day. Days are planned in non-overlapping two-day blocks so every planner still covers exactly the same flights; pairings do not cross a block boundary.

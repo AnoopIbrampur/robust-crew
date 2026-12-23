@@ -167,4 +167,6 @@ IEM_FIELDS = [
 ]
 N_WEATHER_DESTINATIONS = 15  # top destinations from the hub, ranked on TRAIN only
 
+SOLVER_WORKERS = 8  # CP-SAT threads per solve; fewer can miss the time limit (see parallel.py)
+
 USER_AGENT = "robust-crew research project (python-requests)"
