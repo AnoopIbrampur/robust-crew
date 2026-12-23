@@ -1,8 +1,18 @@
 # robust-crew
 
-**[Open the live Crew Explorer](https://anoopibrampur.github.io/robust-crew/)**: replay any 2023 test day through the cheapest and the robust crew schedule.
+Delay-robust airline crew scheduling, tested by replaying the delays that actually happened.
 
-**Delay-robust airline crew scheduling, tested by replaying the delays that actually happened.**
+<!-- HEADLINE:START -->
+**The robust plan cuts crew-caused delay by 39-49% for 1.4-1.9% more crew pay**, replaying 123 real days the model never saw at each of two American Airlines hubs. It was designed on Charlotte, then tested at Dallas/Fort Worth with nothing retuned and the [pass rule published first](reports/dfw/PROTOCOL.md).
+
+![Crew-caused delay in minutes per day, cheapest plan against robust plan. Charlotte summer 711 to 376; Charlotte winter 325 to 165; Dallas/Fort Worth summer 733 to 449; Dallas/Fort Worth winter 331 to 175.](reports/figures/headline.png)
+
+That is before any day-of repair. Swapping crews and calling reserves on the day is the bigger lever: on its own it removes 51-69% of the delay, and the robust plan then cuts what is left by another 20-44%.
+<!-- HEADLINE:END -->
+
+**[Open the live Crew Explorer](https://anoopibrampur.github.io/robust-crew/)**: replay any 2023 test day through the cheapest and the robust crew schedule at Charlotte.
+
+## The idea
 
 A crew schedule that is optimal on scheduled times is fragile: crews connect through tight turns, and one late inbound flight ripples through the rest of their day. This project asks whether you can buy robustness cheaply by (1) predicting the risk that each crew connection breaks, (2) feeding that risk into a classical set-partitioning optimizer, and (3) judging the result by re-flying real days of American Airlines operations at Charlotte (CLT) with their real delays. The method was then [tested unchanged at a second hub](#does-it-hold-at-a-second-hub), Dallas/Fort Worth. The deliverable is the trade-off curve between crews and propagated delay, not one number.
 

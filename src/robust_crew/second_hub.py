@@ -24,6 +24,7 @@ import time
 from robust_crew import config
 
 HUB = "DFW"
+HUB_NAMES = {"CLT": "Charlotte", "DFW": "Dallas/Fort Worth"}
 STEPS = ["data", "model", "plan", "compare"]
 log = logging.getLogger(__name__)
 
@@ -185,17 +186,93 @@ def markdown(cmp: dict) -> str:
     return "\n".join(lines)
 
 
+def _span(values: list[float], digits: int = 0) -> str:
+    """'39-49%' from the smallest and largest absolute value."""
+    lo, hi = min(map(abs, values)), max(map(abs, values))
+    return f"{lo:.{digits}f}-{hi:.{digits}f}%"
+
+
+def headline_text(cmp: dict) -> str:
+    """The two sentences and chart at the top of the README."""
+    windows = [w for hub in cmp["hubs"].values() for w in hub["windows"].values()]
+    if any(w["delay_diff_ci"][1] >= 0 or w["repair_diff_ci"][1] >= 0 for w in windows):
+        raise RuntimeError("a hub or season no longer shows a clear cut; the README headline must be rewritten by hand")
+    days = {h: sum(w["days"] for w in v["windows"].values()) for h, v in cmp["hubs"].items()}
+    a, b = HUB_NAMES[config.PRIMARY_HUB], HUB_NAMES[HUB]
+    cut, cost = _span([w["delay_pct"] for w in windows]), _span([w["cost_pct"] for w in windows], 1)
+    alt = "Crew-caused delay in minutes per day, cheapest plan against robust plan. " + "; ".join(
+        f"{HUB_NAMES[h]} {s.replace('test_', '')} {w['baseline_delay']:.0f} to {w['soft_delay']:.0f}"
+        for h, v in cmp["hubs"].items() for s, w in v["windows"].items()) + "."
+    return "\n".join([
+        f"**The robust plan cuts crew-caused delay by {cut} for {cost} more crew pay**, replaying {days[config.PRIMARY_HUB]} "
+        f"real days the model never saw at each of two American Airlines hubs. It was designed on {a}, then tested at {b} "
+        "with nothing retuned and the [pass rule published first](reports/dfw/PROTOCOL.md).", "",
+        f"![{alt}](reports/figures/headline.png)", "",
+        "That is before any day-of repair. Swapping crews and calling reserves on the day is the bigger lever: on its own it "
+        f"removes {_span([100 * (1 - w['repair_baseline_delay'] / w['baseline_delay']) for w in windows])} of the delay, "
+        f"and the robust plan then cuts what is left by another {_span([w['repair_pct'] for w in windows])}.",
+    ])
+
+
+def plot_headline(cmp: dict, path) -> None:
+    """Crew-caused delay per day, cheapest against robust plan, for each hub and season."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import FancyBboxPatch, Rectangle
+
+    ink, muted, line, gray, accent = "#191919", "#666666", "#d9d9d9", "#b4b4b4", "#257de0"
+    months = {"test_summer": "Jul-Aug", "test_winter": "Nov-Dec"}
+    rows = [(HUB_NAMES[h], s, w) for h, v in cmp["hubs"].items() for s, w in v["windows"].items()]
+    with plt.rc_context({"font.family": ["Helvetica Neue", "Arial", "DejaVu Sans"]}):
+        fig = plt.figure(figsize=(9, 4.5), facecolor="white")
+        ax = fig.add_axes([0.255, 0.04, 0.70, 0.72])
+        top = max(w["baseline_delay"] for _, _, w in rows)
+        ax.set_xlim(0, top * 1.1)
+        ax.set_ylim(len(rows) - 0.45, -0.55)
+        per_px = [abs(d) / px for d, px in zip((top * 1.1, len(rows) + 0.1), ax.get_window_extent().size)]
+        height, gap, radius = 0.30, 2 * per_px[1], 4
+        for i, (hub, split, w) in enumerate(rows):
+            for value, y, color in [(w["baseline_delay"], i - height - gap / 2, gray), (w["soft_delay"], i + gap / 2, accent)]:
+                # Rounded at the data end only: a rounded box with its left part squared off at the baseline.
+                rx = radius * per_px[0]
+                ax.add_patch(FancyBboxPatch((0, y), value, height, linewidth=0, facecolor=color, mutation_aspect=per_px[1] / per_px[0],
+                                            boxstyle=f"round,pad=0,rounding_size={rx}"))
+                ax.add_patch(Rectangle((0, y), 2 * rx, height, linewidth=0, facecolor=color))
+                ax.text(value + 8 * per_px[0], y + height / 2, f"{value:.0f}", va="center", fontsize=11,
+                        color=ink if color == accent else muted, fontweight="bold" if color == accent else "normal")
+            ax.text(-14 * per_px[0], i - height / 2, f"{hub}, {months[split]}", ha="right", va="center", fontsize=11, color=muted)
+            ax.text(-14 * per_px[0], i + height / 2, f"{abs(w['delay_pct']):.0f}% less delay", ha="right", va="center",
+                    fontsize=12, color=ink, fontweight="bold")
+        ax.axvline(0, color=line, lw=1, zorder=0)
+        ax.axis("off")
+        fig.text(0.03, 0.935, "Crew-caused delay, minutes per day", fontsize=15, fontweight="bold", color=ink, va="center")
+        fig.text(0.03, 0.872, "Real 2023 days replayed through each crew plan, before any day-of repair", fontsize=11, color=muted, va="center")
+        for x, color, name in [(0.03, gray, "Cheapest plan"), (0.19, accent, "Robust plan")]:
+            fig.patches.append(Rectangle((x, 0.795), 0.014, 0.028, transform=fig.transFigure, facecolor=color, linewidth=0))
+            fig.text(x + 0.021, 0.808, name, fontsize=11, color=ink, va="center")
+        fig.savefig(path, dpi=200, facecolor="white")
+        plt.close(fig)
+
+
+def _splice(text: str, name: str, block: str) -> str:
+    """Replace the README text between ``name``'s markers."""
+    start, end = f"<!-- {name}:START -->", f"<!-- {name}:END -->"
+    if start not in text or end not in text:
+        raise RuntimeError(f"README.md has no {name} markers")
+    return re.sub(f"{start}.*{end}", lambda _: f"{start}\n{block}\n{end}", text, flags=re.S)
+
+
 def write_comparison() -> None:
-    """reports/dfw/comparison.json and the README's second-hub block."""
+    """reports/dfw/comparison.json, the headline chart, and the README's headline and second-hub blocks."""
     cmp = compare()
     (config.PRIMARY_REPORTS_DIR / HUB.lower() / "comparison.json").write_text(json.dumps(cmp, indent=2) + "\n")
     block = markdown(cmp)
     readme = config.ROOT / "README.md"
     text = readme.read_text()
-    start, end = "<!-- SECONDHUB:START -->", "<!-- SECONDHUB:END -->"
-    if start not in text or end not in text:
-        raise RuntimeError("README.md has no SECONDHUB markers")
-    readme.write_text(re.sub(f"{start}.*{end}", lambda _: f"{start}\n{block}\n{end}", text, flags=re.S))
+    plot_headline(cmp, config.PRIMARY_REPORTS_DIR / "figures" / "headline.png")
+    readme.write_text(_splice(_splice(text, "SECONDHUB", block), "HEADLINE", headline_text(cmp)))
     print(block)
 
 

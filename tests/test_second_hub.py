@@ -58,3 +58,19 @@ def test_other_hub_uses_the_primary_hubs_parameters(monkeypatch):
 def test_verdict_follows_the_protocol(summer, winter, expected):
     windows = {"test_summer": {"delay_diff_ci": summer}, "test_winter": {"delay_diff_ci": winter}}
     assert second_hub.verdict(windows) == expected
+
+
+def test_readme_headline_and_table_match_the_stored_results():
+    cmp = second_hub.compare()
+    assert cmp == json.loads((config.PRIMARY_REPORTS_DIR / "dfw" / "comparison.json").read_text())
+    readme = (config.ROOT / "README.md").read_text()
+    assert second_hub.headline_text(cmp) in readme  # rerun `python -m robust_crew.second_hub compare` if this fails
+    assert second_hub.markdown(cmp) in readme
+    assert (config.PRIMARY_REPORTS_DIR / "figures" / "headline.png").exists()
+
+
+def test_headline_refuses_to_claim_a_cut_that_is_not_clear():
+    cmp = second_hub.compare()
+    cmp["hubs"]["DFW"]["windows"]["test_winter"]["delay_diff_ci"] = [-200, 5]
+    with pytest.raises(RuntimeError, match="rewritten by hand"):
+        second_hub.headline_text(cmp)
