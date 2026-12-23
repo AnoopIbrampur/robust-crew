@@ -1,0 +1,62 @@
+{
+  "rule": {
+    "free_minutes": 150,
+    "paid_per_minute": 0.5,
+    "source": "https://apfa.org/wp-content/uploads/2024/07/APFA_TA-Book_Aug05Updated_Single_Pages.pdf"
+  },
+  "lambda": 4.0,
+  "hubs": {
+    "CLT": {
+      "test_summer": {
+        "days": 62,
+        "baseline_cost": 1176.93,
+        "soft_cost": 1198.79,
+        "baseline_sit_pay": 2.61,
+        "soft_sit_pay": 2.22,
+        "baseline_long_waits": 11.0,
+        "soft_long_waits": 11.1,
+        "cost_pct": 1.86,
+        "cost_pct_with_sit_pay": 1.82,
+        "cost_pct_upper_bound": 2.05
+      },
+      "test_winter": {
+        "days": 61,
+        "baseline_cost": 1136.56,
+        "soft_cost": 1152.46,
+        "baseline_sit_pay": 2.3,
+        "soft_sit_pay": 1.92,
+        "baseline_long_waits": 9.3,
+        "soft_long_waits": 9.2,
+        "cost_pct": 1.4,
+        "cost_pct_with_sit_pay": 1.36,
+        "cost_pct_upper_bound": 1.57
+      }
+    },
+    "DFW": {
+      "test_summer": {
+        "days": 62,
+        "baseline_cost": 2342.18,
+        "soft_cost": 2382.14,
+        "baseline_sit_pay": 6.41,
+        "soft_sit_pay": 5.33,
+        "baseline_long_waits": 22.0,
+        "soft_long_waits": 24.1,
+        "cost_pct": 1.71,
+        "cost_pct_with_sit_pay": 1.66,
+        "cost_pct_upper_bound": 1.93
+      },
+      "test_winter": {
+        "days": 61,
+        "baseline_cost": 2129.51,
+        "soft_cost": 2163.15,
+        "baseline_sit_pay": 5.7,
+        "soft_sit_pay": 4.57,
+        "baseline_long_waits": 18.4,
+        "soft_long_waits": 18.2,
+        "cost_pct": 1.58,
+        "cost_pct_with_sit_pay": 1.52,
+        "cost_pct_upper_bound": 1.79
+      }
+    }
+  }
+}

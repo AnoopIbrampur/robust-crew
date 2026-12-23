@@ -136,6 +136,23 @@ Two things to weigh against that, by window: in summer the robust plan needs +4.
 λ = 4 at both hubs. DFW's own calibration days would have picked λ = 4; that was recorded, not used. Full tables: [reports/dfw/results.md](reports/dfw/results.md).
 <!-- SECONDHUB:END -->
 
+### Would paying crews to wait change the cost?
+
+The robust plan works by adding slack between flights, and the cost used here (flying hours, a five-hour daily minimum and a fixed charge per crew) does not charge for waiting. American's crews are paid for long waits: one extra minute for every two minutes on the ground beyond 2:30, according to the flight attendants' union [booklet on its 2024 tentative agreement](https://apfa.org/wp-content/uploads/2024/07/APFA_TA-Book_Aug05Updated_Single_Pages.pdf), which says pilots already had the same rule. `sit_pay.py` adds that pay to the plans above without rebuilding them. This check was added after the results were known.
+
+<!-- SITPAY:START -->
+**It moves the robust plan's extra cost by at most 0.06 percentage points.**
+
+| Per day | Waits over 2:30, cheapest → robust | Sit pay in hours, cheapest → robust | Extra cost, no sit pay | Extra cost, with sit pay | Upper bound |
+|---|---|---|---|---|---|
+| Charlotte, summer | 11.0 → 11.1 | 2.6 → 2.2 | +1.86% | +1.82% | +2.05% |
+| Charlotte, winter | 9.3 → 9.2 | 2.3 → 1.9 | +1.40% | +1.36% | +1.57% |
+| Dallas/Fort Worth, summer | 22.0 → 24.1 | 6.4 → 5.3 | +1.71% | +1.66% | +1.93% |
+| Dallas/Fort Worth, winter | 18.4 → 18.2 | 5.7 → 4.6 | +1.58% | +1.52% | +1.79% |
+
+The upper bound covers the case where the cheapest plan is rebuilt around the rule: it charges sit pay to the robust plan only, as if the cheapest plan could avoid all of it at no cost. The largest is +2.05% (Charlotte, summer), just over the +2% cap (the others stay within it).
+<!-- SITPAY:END -->
+
 ## Two-day pairings (Phase 9)
 
 One-day pairings must leave and return to CLT on the same duty day, so evening departures to a spoke and early-morning arrivals from one can never be planned. `multiday.py` lets a crew fly out to a spoke, rest there (Part 117's 10 hours, i.e. at least 11.5 h from block-in to block-out with report and release), and fly back the next day. Days are planned in non-overlapping two-day blocks so every planner still covers exactly the same flights; pairings do not cross a block boundary.
@@ -273,6 +290,7 @@ src/robust_crew/
   repair.py      day-of recovery                  experiments.py results, figures, README block
   leakage.py     train/test guards                pipeline.py    everything, in order
   second_hub.py  the same study at DFW            parallel.py    per-day work across processes
+  sit_pay.py     cost check: pay for long waits
 tests/           unit tests incl. hand-computed replay and brute-force enumeration checks
 reports/         every generated number and figure (reports/dfw/: the second hub)
 notebooks/       results.ipynb (reads reports/ only)

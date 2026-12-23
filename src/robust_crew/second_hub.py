@@ -8,7 +8,7 @@ Usage::
 
     uv run python -m robust_crew.second_hub             # everything (downloads ~700 MB from BTS)
     uv run python -m robust_crew.second_hub plan        # from the planners on
-    uv run python -m robust_crew.second_hub compare     # comparison and README block only
+    uv run python -m robust_crew.second_hub compare     # comparison, README blocks and the sit-pay check
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from robust_crew import config
 
 HUB = "DFW"
 HUB_NAMES = {"CLT": "Charlotte", "DFW": "Dallas/Fort Worth"}
-STEPS = ["data", "model", "plan", "compare"]
+STEPS = ["data", "model", "plan", "compare", "sit_pay"]
 log = logging.getLogger(__name__)
 
 
@@ -293,6 +293,10 @@ def main() -> None:
         t0 = time.perf_counter()
         if step == "compare":
             write_comparison()
+        elif step == "sit_pay":
+            from robust_crew import sit_pay  # imports this module
+
+            sit_pay.main()
         else:  # a fresh process, because config.HUB is bound at import
             subprocess.run([sys.executable, "-m", "robust_crew.second_hub", "_only", step], check=True,
                            env={**os.environ, "ROBUST_CREW_HUB": HUB})
