@@ -23,7 +23,6 @@ import sys
 from pathlib import Path
 from datetime import date, datetime
 from html import escape
-from zoneinfo import ZoneInfo
 
 import altair as alt
 import duckdb
@@ -35,11 +34,10 @@ try:
 except ModuleNotFoundError:  # hosted without the package installed: use the source tree
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
     from robust_crew import config
-from robust_crew.repair import replay_with_repair
-from robust_crew.simulate import crew_caused_delay, load_day_flights, replay
+from robust_crew.explorer import ET, replay_legs
+from robust_crew.simulate import load_day_flights
 
 DB = Path(os.environ.get("CREW_EXPLORER_DB") or (config.DB_PATH if config.DB_PATH.exists() else config.DEMO_DB_PATH))
-ET = ZoneInfo("America/New_York")
 REPO = "https://github.com/AnoopIbrampur/robust-crew"
 SANS = "Public Sans, system-ui, -apple-system, Segoe UI, sans-serif"
 
@@ -213,42 +211,7 @@ def flights_for(day: date):
 
 def run(day: date, pairings: list[list[str]], repair: bool):
     """Replay one schedule; return per-leg rows and summary metrics."""
-    flights = flights_for(day)
-    by_id = {f.flight_id: f for f in flights}
-    base = replay(flights, None)
-    if repair:
-        res = replay_with_repair(flights, pairings)
-        crews = res.crews_flown
-        swaps, reserves = res.swaps, res.reserves_used
-    else:
-        res = replay(flights, pairings)
-        crews = [[x for x in p if by_id[x].completed] for p in pairings]
-        swaps = reserves = 0
-    rows = []
-    for c, legs in enumerate(crews):
-        for pos, fid in enumerate(legs):
-            f = by_id[fid]
-            arr = res.sim_arr[fid]
-            dep = arr - pd.Timedelta(minutes=f.actual_block)
-            rows.append({
-                "crew": c, "pos": pos, "flight": "AA " + fid.split("_")[2],
-                "route": f"{f.origin} → {f.dest}", "tail": f.tail or "—",
-                "sched_dep": f.sched_dep.astimezone(ET), "sched_arr": f.sched_arr.astimezone(ET),
-                "sim_dep": dep.astimezone(ET), "sim_arr": arr.astimezone(ET),
-                "own_delay": round(f.own_dep_delay),
-                "crew_wait": round(res.crew_delay_at.get(fid, 0.0)),
-                "crew_caused": round((arr - base.sim_arr[fid]).total_seconds() / 60),
-            })
-    legs = pd.DataFrame(rows)
-    if len(legs):
-        first = legs.groupby("crew").sched_dep.min().sort_values()
-        legs["crew_row"] = legs.crew.map({c: i + 1 for i, c in enumerate(first.index)})
-    m = {
-        "crews": len(pairings) + reserves, "delay": round(crew_caused_delay(res, base)),
-        "broken": res.broken_connections, "duty": res.duty_violations, "replaced": res.crew_replacements,
-        "swaps": swaps, "reserves": reserves,
-    }
-    return legs, m
+    return replay_legs(flights_for(day), pairings, repair)
 
 
 # --- Presentation helpers ------------------------------------------------------------
